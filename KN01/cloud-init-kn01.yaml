@@ -1,0 +1,34 @@
+#cloud-config
+# Die Zeile oben muss die erste sein. AWS reicht das Feld "User data" unverändert
+# an die Instanz weiter, ohne "#cloud-config" wird die ganze Datei ignoriert.
+
+users: # Benutzer, die beim ersten Boot angelegt werden
+  - default # Standardbenutzer "ubuntu" behalten (bekommt in AWS den im GUI gewählten Schlüssel)
+  - name: csi # mein zusätzlicher Benutzer
+    sudo: ALL=(ALL) NOPASSWD:ALL # sudo ohne Passwortabfrage
+    shell: /bin/bash # Login-Shell, ohne Angabe wäre es /bin/sh
+    ssh_authorized_keys: # öffentliche Schlüssel, landen in /home/csi/.ssh/authorized_keys
+      # Public Key von christian1, extrahiert mit ssh-keygen -y, eine Zeile ohne Umbruch
+      - ssh-rsa PLATZHALTER_christian1.pub christian1
+
+package_update: true # Paketlisten aktualisieren (apt update), bevor Pakete installiert werden
+
+hostname: m346-vm # Hostname der Instanz
+timezone: Europe/Zurich # Zeitzone, damit date und Logs Schweizer Zeit zeigen
+
+packages: # Pakete, die cloud-init installiert
+  - fastfetch # Systeminfo. In KN01 stand hier neofetch, das gibt es ab Ubuntu 26.04 nicht mehr
+  - tree # Verzeichnisbaum anzeigen
+  - cowsay # mein Zusatzpaket aus KN01
+  - sl # mein Zusatzpaket aus KN01
+
+write_files: # Dateien, die cloud-init anlegt (läuft vor "users")
+  - path: /home/ubuntu/begruessung.txt # Zielpfad, liegt beim Standardbenutzer
+    content: | # Inhalt als mehrzeiliger Block
+      Diese Datei wurde von cloud-init erstellt.
+      Niemand hat sie von Hand angelegt.
+
+runcmd: # Befehle, die einmalig am Ende des ersten Boots laufen
+  - echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt # Zeitstempel anhängen
+  - /usr/games/cowsay "cowsay ist installiert" >> /home/ubuntu/begruessung.txt # beweist, dass cowsay installiert ist
+  - dpkg -s sl | grep Status >> /home/ubuntu/begruessung.txt # Paketstatus von sl anhängen

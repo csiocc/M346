@@ -1,0 +1,32 @@
+#cloud-config
+
+users: 
+  - default # ubuntu user
+  - name: csi # mein zusätzlicher Benutzer
+    sudo: ALL=(ALL) NOPASSWD:ALL # sudo ohne Passwortabfrage
+    shell: /bin/bash # sh->bash
+    ssh_authorized_keys: # --> /home/csi/.ssh/authorized_keys
+      # Public Key von christian1
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDIwU2NueUZsTJXdGlohKBg1ymnOtlsRo1iSXf9vH1YQhQ2lWrWyzKCqnsN0CmHr4QTTWWCUqLdj4Uiyi7ggWKUMAbOY7D61xoamSqMKDDoT00z9czwf3gwarTN04P7WP/eD/ydQCJkc6t0B55MjuXzbg6wB/QRWkhq99qzOCctJ8kFAIl/yw4f0LWPnd6BwGpZiuoQLnvrGP2WoRHJyO3GDI7bmNIWHoas3Mzysx6CrwXveg5fej2G+CqqZ1QFvuPZO0KcWviUKeITcVEgX3Fw8vVGiA2O9wXHoZxrn2VBMpXbc/W0Ky2ZBiREmhdqKUrdDFFlpevX6jwHvs/g99Vn christian1
+
+package_update: true # apt update
+
+hostname: m346-vm
+timezone: Europe/Zurich
+
+packages:
+  - fastfetch # Systeminfo
+  - tree # verzeichnisbaum
+  - cowsay # mein Zusatzpaket aus KN01
+  - sl # mein Zusatzpaket aus KN01
+
+write_files: # läuft vor users
+  - path: /home/ubuntu/begruessung.txt # Zielpfad, liegt beim Standardbenutzer
+    content: | # Inhalt als mehrzeiliger Block
+      Diese Datei wurde von cloud-init erstellt.
+      Niemand hat sie von Hand angelegt.
+
+runcmd: # einmalig am ende
+  - echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt 
+  - /usr/games/cowsay "cowsay ist installiert" >> /home/ubuntu/begruessung.txt 
+  - dpkg -s sl | grep Status >> /home/ubuntu/begruessung.txt
