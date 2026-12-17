@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="DejaVu Sans, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="g" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto"><path d="M0,0 L14,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto"><path d="M0,0 L14,5 L0,10 z" fill="#1565c0"/></marker>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="40" y="40" font-size="20" font-weight="bold">KN04 Netzwerkplan, Gruppe A</text>
+
+  <!-- Internet -->
+  <rect x="450" y="20" width="300" height="56" rx="28" fill="#eceff1" stroke="#455a64" stroke-width="2"/>
+  <text x="600" y="44" text-anchor="middle" font-weight="bold">Internet</text>
+  <text x="600" y="63" text-anchor="middle" font-size="12">mein Laptop, Besucher der Webseite</text>
+  <line x1="600" y1="76" x2="600" y2="110" stroke="#455a64" stroke-width="2"/>
+
+  <!-- VPC -->
+  <rect x="40" y="130" width="1120" height="565" rx="8" fill="#f5f9ff" stroke="#1565c0" stroke-width="2"/>
+  <text x="56" y="156" font-weight="bold" fill="#0d47a1">Standard-VPC 172.31.0.0/16</text>
+  <text x="56" y="174" font-size="12" fill="#0d47a1">vpc-0722d59e18286d411, Region us-east-1</text>
+
+  <!-- Internet Gateway -->
+  <rect x="520" y="110" width="160" height="40" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+  <text x="600" y="135" text-anchor="middle" font-weight="bold">Internet Gateway</text>
+
+  <!-- Subnetz -->
+  <rect x="70" y="250" width="1060" height="355" rx="8" fill="#f1f8e9" stroke="#558b2f" stroke-width="2"/>
+  <text x="86" y="274" font-weight="bold" fill="#33691e">Subnetz Sub-KN04-A 172.31.101.0/24</text>
+  <text x="86" y="292" font-size="12" fill="#33691e">Zone us-east-1a, 172.31.101.0 bis .255</text>
+
+  <!-- SG-Web -->
+  <rect x="100" y="320" width="440" height="265" rx="8" fill="#fff8e1" stroke="#ef6c00" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="116" y="343" font-weight="bold" fill="#e65100">Security Group SG-Web-A</text>
+  <text x="116" y="362" font-size="12" fill="#e65100">eingehend: TCP 22 und 80 von 0.0.0.0/0</text>
+  <rect x="120" y="395" width="400" height="170" rx="6" fill="#ffffff" stroke="#263238" stroke-width="2"/>
+  <text x="136" y="421" font-size="16" font-weight="bold">Webserver</text>
+  <text x="136" y="443" font-size="12">Instanz KN04-Web-A (web)</text>
+  <text x="136" y="461" font-size="12">Ubuntu 26.04, t3.micro, apache2</text>
+  <text x="136" y="491" font-weight="bold">private IP 172.31.101.10</text>
+  <text x="136" y="513" font-weight="bold">Elastic IP 32.200.218.138</text>
+  <text x="136" y="531" font-size="12">IP-Web-A, statisch, bleibt bei Stop/Start</text>
+
+  <!-- SG-Intern -->
+  <rect x="660" y="320" width="440" height="265" rx="8" fill="#fff8e1" stroke="#ef6c00" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="676" y="343" font-weight="bold" fill="#e65100">Security Group SG-Intern-A</text>
+  <text x="676" y="362" font-size="12" fill="#e65100">eingehend: TCP 22 von 0.0.0.0/0,</text>
+  <text x="676" y="378" font-size="12" fill="#e65100">TCP 3306 nur von SG-Web-A</text>
+  <rect x="680" y="395" width="400" height="170" rx="6" fill="#ffffff" stroke="#263238" stroke-width="2"/>
+  <text x="696" y="421" font-size="16" font-weight="bold">Datenbankserver</text>
+  <text x="696" y="443" font-size="12">Instanz KN04-Intern-A (intern), in Vorbereitung</text>
+  <text x="696" y="461" font-size="12">Ubuntu 26.04, t3.micro, Datenbank ab KN06</text>
+  <text x="696" y="491" font-weight="bold">private IP 172.31.101.20</text>
+  <text x="696" y="513" font-weight="bold">öffentliche IP dynamisch</text>
+  <text x="696" y="531" font-size="12">von AWS zugeteilt, ändert bei Stop/Start</text>
+
+  <!-- Verkehr von aussen -->
+  <path d="M560,150 V205 H450 V395" stroke="#2e7d32" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <rect x="228" y="214" width="212" height="24" rx="4" fill="#ffffff" stroke="#2e7d32"/>
+  <text x="334" y="231" text-anchor="middle" font-size="13" fill="#1b5e20">TCP 80 (HTTP), TCP 22 (SSH)</text>
+
+  <path d="M620,150 V205 H960 V395" stroke="#2e7d32" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <rect x="840" y="214" width="110" height="24" rx="4" fill="#ffffff" stroke="#2e7d32"/>
+  <text x="895" y="231" text-anchor="middle" font-size="13" fill="#1b5e20">TCP 22 (SSH)</text>
+
+  <path d="M660,150 V168 H1040 V320" stroke="#c62828" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+  <path d="M1028,308 L1052,332 M1052,308 L1028,332" stroke="#c62828" stroke-width="4"/>
+  <rect x="1050" y="214" width="104" height="42" rx="4" fill="#ffffff" stroke="#c62828"/>
+  <text x="1102" y="231" text-anchor="middle" font-size="13" fill="#b71c1c">TCP 3306</text>
+  <text x="1102" y="248" text-anchor="middle" font-size="12" fill="#b71c1c">blockiert</text>
+
+  <!-- Web zu Intern -->
+  <path d="M520,480 H680" stroke="#1565c0" stroke-width="3" fill="none" marker-end="url(#b)"/>
+  <rect x="532" y="443" width="136" height="24" rx="4" fill="#ffffff" stroke="#1565c0"/>
+  <text x="600" y="460" text-anchor="middle" font-size="13" fill="#0d47a1">TCP 3306 (MySQL)</text>
+  <text x="600" y="500" text-anchor="middle" font-size="11" fill="#0d47a1">an 172.31.101.20</text>
+
+  <!-- Standard-Subnetze -->
+  <rect x="70" y="625" width="1060" height="50" rx="8" fill="#eeeeee" stroke="#9e9e9e" stroke-width="1.5"/>
+  <text x="86" y="647" font-weight="bold" fill="#616161">6 Standard-Subnetze von AWS, je /20 (hier nicht verwendet)</text>
+  <text x="86" y="665" font-size="12" fill="#616161">172.31.0.0/20, 16.0/20, 32.0/20, 48.0/20, 64.0/20, 80.0/20 = 172.31.0.0 bis 172.31.95.255, frei ab 172.31.96.0</text>
+
+  <!-- Legende -->
+  <line x1="40" y1="728" x2="90" y2="728" stroke="#2e7d32" stroke-width="3" marker-end="url(#g)"/>
+  <text x="100" y="733" font-size="12">erlaubt aus dem Internet</text>
+  <line x1="300" y1="728" x2="350" y2="728" stroke="#1565c0" stroke-width="3" marker-end="url(#b)"/>
+  <text x="360" y="733" font-size="12">erlaubt intern über private IP</text>
+  <line x1="600" y1="728" x2="650" y2="728" stroke="#c62828" stroke-width="3" stroke-dasharray="7 5"/>
+  <text x="660" y="733" font-size="12">von der Security Group blockiert (Timeout)</text>
+  <rect x="960" y="718" width="40" height="20" rx="4" fill="#fff8e1" stroke="#ef6c00" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1010" y="733" font-size="12">Security Group (Firewall)</text>
+</svg>

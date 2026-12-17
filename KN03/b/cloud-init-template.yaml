@@ -1,0 +1,18 @@
+#cloud-config
+users: # Benutzer, die beim ersten Boot angelegt werden
+  - default # Standardbenutzer "ubuntu" behalten (ohne Key Pair hat er hier keinen Schlüssel, Login geht nur als csi)
+  - name: csi # mein Benutzer
+    sudo: ALL=(ALL) NOPASSWD:ALL # sudo ohne Passwortabfrage
+    shell: /bin/bash # Login-Shell sh->bash
+    ssh_authorized_keys: # wer sich als csi anmelden darf
+      # christian1
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDIwU2NueUZsTJXdGlohKBg1ymnOtlsRo1iSXf9vH1YQhQ2lWrWyzKCqnsN0CmHr4QTTWWCUqLdj4Uiyi7ggWKUMAbOY7D61xoamSqMKDDoT00z9czwf3gwarTN04P7WP/eD/ydQCJkc6t0B55MjuXzbg6wB/QRWkhq99qzOCctJ8kFAIl/yw4f0LWPnd6BwGpZiuoQLnvrGP2WoRHJyO3GDI7bmNIWHoas3Mzysx6CrwXveg5fej2G+CqqZ1QFvuPZO0KcWviUKeITcVEgX3Fw8vVGiA2O9wXHoZxrn2VBMpXbc/W0Ky2ZBiREmhdqKUrdDFFlpevX6jwHvs/g99Vn christian1
+      # pangri
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDXh9lICWqv0xmJb6+HDqk8TG/KeAajklBylQK2ftXWY3sjElPBBHONuIxLLc7xlpzXkMl64ebSu/hw698fQtB2z6DNKDRXJo4HyRl00qjtUkmCiajyBDcALlEQv2zxTxlzZJB1ecgton9nacC7Lt3BOCAzegpkv4jnafXfEU4wV/xNyyORYb4LyHjBsro5PtSvuNPJlMR9ROFknl/vo1yEQiNznUMttc2nkXXvS9iVJCm3vWIZr19fhmvfWvoyDIKcku2uegbi8dtKc7+L99kexNGqwhnTMDQqN45Q2jn8msXUPKNUGQvavw6fT5NRmyk5+dNrlKS7hM1FT58GkAa5 pangri
+
+ssh_pwauth: false # kein Login mit Passwort, nur mit Schlüssel
+disable_root: true # kein direkter SSH-Login als root
+package_update: true # Paketlisten beim ersten Boot aktualisieren (apt update)
+
+packages: # Pakete, die cloud-init installiert
+  - nginx # Webserver, antwortet auf Port 80 (in KN03 B2 ergänzt)
