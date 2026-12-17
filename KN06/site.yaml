@@ -82,6 +82,15 @@
         content: "<?php phpinfo(); ?>\n"
         mode: "0644" # alle dürfen lesen, nur root darf schreiben
 
+    - name: Datenbank-Testseite aus dem Template erzeugen
+      template: # Modul template: wie copy, ersetzt aber vorher die Platzhalter mit den Variablen
+        src: db.php.j2 # liegt im Ordner templates/, dort sucht Ansible von selbst
+        dest: /var/www/html/db.php
+        owner: root
+        group: www-data # Apache läuft als www-data und muss die Datei lesen können
+        mode: "0640" # sonst niemand, in der Datei steht das DB-Passwort
+      notify: Apache neustarten
+
   handlers:
     - name: Apache neustarten
       service:
