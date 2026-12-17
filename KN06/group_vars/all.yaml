@@ -1,0 +1,13 @@
+# Variablen für alle Hosts. Der Ordner heisst group_vars, die Datei all.yaml: Ansible lädt sie
+# automatisch für die Gruppe "all", also für web und db. Benutzt werden sie in site.yaml und db.php.j2.
+
+# Private IP der DB-Instanz (tofu-Output private_ip_intern). Der Webserver verbindet sich innerhalb
+# der VPC zur Datenbank, über die öffentliche IP käme er nicht durch die Security Group.
+db_host: 172.31.101.20
+
+# Datenbank-Benutzer, den das DB-Play anlegt und mit dem sich db.php anmeldet
+db_user: admin
+
+# Passwort dieses Benutzers. Nur für diese Übung, wird sonst nirgends verwendet.
+# In einem echten Projekt gehört es verschlüsselt ins Repo (ansible-vault) und nicht im Klartext.
+db_password: "Kn06-GruppeA-Stack-4827"

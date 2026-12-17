@@ -1,0 +1,33 @@
+# KN06 D3: korrigierte Version von broken-playbook.yaml (das Original liegt im Modul-Repo unter Kompetenznachweise/KN06).
+# Gleiches Ergebnis wie das Original, aber mit Modulen statt shell. Der zweite Lauf meldet changed=0.
+
+- name: Webserver einrichten
+  hosts: web
+  become: true
+
+  tasks:
+    # Ersetzt die zwei shell-Tasks "apt-get update" und "apt-get install".
+    - name: Apache und PHP installieren
+      apt:
+        name:
+          - apache2
+          - php
+          - libapache2-mod-php
+        state: present # Zielzustand statt Befehl: installiert nur, was fehlt
+        update_cache: true # das apt-get update von vorher, als Option im selben Task
+        cache_valid_time: 3600 # und nur, wenn die Paketlisten älter als eine Stunde sind
+      notify: Apache neu starten # Neustart nur, wenn wirklich ein Paket dazugekommen ist
+
+    # Ersetzt shell: echo ... > info.php
+    - name: Info-Seite erstellen
+      copy:
+        dest: /var/www/html/info.php
+        content: "<?php phpinfo(); ?>\n" # copy vergleicht den Inhalt und schreibt nur bei einem Unterschied
+        mode: "0644"
+
+  # Ersetzt den Task "systemctl restart apache2", der bei jedem Lauf lief.
+  handlers:
+    - name: Apache neu starten
+      service:
+        name: apache2
+        state: restarted

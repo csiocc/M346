@@ -1,0 +1,89 @@
+# KN06: Web+DB-Stack als Playbook. Zwei Plays: zuerst die Datenbank, dann der Webserver.
+# Ausführen: ansible-playbook site.yaml (Inventar und Einstellungen kommen aus ansible.cfg)
+
+# ---------- Play 1: Datenbank ----------
+- name: Datenbank einrichten
+  hosts: db # Gruppe aus inventory.ini
+  become: true # alle Tasks mit sudo ausführen (Pakete, Dateien unter /etc, Dienste)
+
+  tasks:
+    - name: MariaDB und PyMySQL installieren
+      apt: # Modul apt: beschreibt den Zielzustand "Paket ist installiert"
+        name:
+          - mariadb-server # der Datenbankserver
+          - python3-pymysql # Python-Bibliothek für MySQL, braucht das Modul mysql_user auf dem Ziel
+        state: present # installiert nur, was fehlt. Beim zweiten Lauf: ok statt changed
+        update_cache: true # vorher apt update
+        cache_valid_time: 3600 # apt update nur, wenn die Paketlisten älter als eine Stunde sind
+
+    - name: MariaDB auf allen Adressen lauschen lassen
+      lineinfile: # Modul lineinfile: stellt sicher, dass genau diese Zeile in der Datei steht
+        path: /etc/mysql/mariadb.conf.d/50-server.cnf
+        regexp: '^bind-address' # die bestehende Zeile "bind-address = 127.0.0.1" finden ...
+        line: bind-address = 0.0.0.0 # ... und durch diese ersetzen. Steht sie schon so da: ok
+      notify: MariaDB neustarten # die Änderung wirkt erst nach einem Neustart, darum der Handler
+
+    - name: Admin-Benutzer erstellen
+      # Im Auftrag heisst das Modul community.mysql.mysql_user. Die Collection wurde nach ansible.mysql
+      # verschoben, der alte Name geht noch, gibt aber bei jedem Lauf eine Deprecation-Warnung aus.
+      # Das Modul ist nicht in Ansible eingebaut, sondern kommt aus einer Collection, darum der volle Name.
+      ansible.mysql.mysql_user:
+        name: "{{ db_user }}" # Variable aus group_vars/all.yaml
+        password: "{{ db_password }}"
+        priv: "*.*:ALL,GRANT" # alle Rechte auf alle Datenbanken und Tabellen, inklusive Rechte weitergeben
+        host: "%" # der Benutzer darf sich von jedem Host aus anmelden, nicht nur von localhost
+        # Ansible meldet sich als root über den lokalen Unix-Socket an (wie "sudo mysql").
+        # Ohne diese Zeile würde es einen Passwort-Login als root über TCP versuchen und scheitern.
+        login_unix_socket: /run/mysqld/mysqld.sock
+
+    # ----- Teil E: Daten-Volume (EBS, 5 GB, in main.tf als aws_ebs_volume.daten) -----
+    - name: Dateisystem auf dem Daten-Volume anlegen
+      community.general.filesystem: # Modul filesystem, kommt aus der Collection community.general
+        fstype: ext4
+        dev: /dev/nvme1n1 # die zweite Disk. Im Attachment heisst sie /dev/sdf, im Betriebssystem nvme1n1
+        # Das Modul prüft zuerst, ob auf der Disk schon ein Dateisystem ist. Nur wenn keines da ist,
+        # formatiert es. Ein bestehendes ext4 mit Daten bleibt unberührt (kein force: true!).
+
+    - name: Daten-Volume unter /data einhängen
+      ansible.posix.mount: # Modul mount, kommt aus der Collection ansible.posix
+        path: /data # Mountpunkt, das Modul legt das Verzeichnis selbst an
+        src: /dev/nvme1n1
+        fstype: ext4
+        opts: defaults,nofail # nofail: Die Instanz bootet auch, wenn das Volume einmal nicht angehängt ist
+        state: mounted # jetzt einhängen UND in /etc/fstab eintragen, damit es nach einem Neustart wieder da ist
+
+  handlers: # laufen am Ende des Plays, und nur wenn ein Task mit notify "changed" gemeldet hat
+    - name: MariaDB neustarten
+      service:
+        name: mariadb
+        state: restarted
+
+# ---------- Play 2: Webserver ----------
+- name: Webserver einrichten
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Apache und PHP installieren
+      apt:
+        name:
+          - apache2 # der Webserver
+          - php # die Skriptsprache PHP (Interpreter)
+          - libapache2-mod-php # Apache-Modul, das .php-Dateien an PHP übergibt
+          - php-mysql # PHP-Erweiterung mysqli, damit PHP mit MariaDB reden kann
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      notify: Apache neustarten # Apache lädt neue Module erst beim Neustart
+
+    - name: PHP-Infoseite erstellen
+      copy: # Modul copy mit content: schreibt den Text direkt in die Zieldatei
+        dest: /var/www/html/info.php
+        content: "<?php phpinfo(); ?>\n"
+        mode: "0644" # alle dürfen lesen, nur root darf schreiben
+
+  handlers:
+    - name: Apache neustarten
+      service:
+        name: apache2
+        state: restarted
